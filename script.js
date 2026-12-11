@@ -299,13 +299,35 @@ function drawPattern(p = pattern, subdivision = num("subdivision"), beats = num(
   layoutPattern();
 }
 
+// Extra space (px) before each new beat, added on top of the normal gap.
+// The boxes keep their full size: the track before a beat is just wider.
+const BEAT_EXTRA = 2;
+
 function layoutPattern() {
   const el = $("pattern");
   const style = getComputedStyle(el);
-  const cell = parseFloat(style.getPropertyValue("--cell")) || 32;
   const gap = parseFloat(style.columnGap) || 4;
-  const fit = Math.max(1, Math.floor((el.clientWidth + gap) / (cell + gap)));
+
+  // --cell can be a clamp() expression, so measure it instead of parsing it.
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;visibility:hidden;height:0;width:var(--cell)";
+  el.appendChild(probe);
+  const cell = probe.offsetWidth || 32;
+  probe.remove();
+
+  const width = el.clientWidth;
+  let fit = 1;
+  for (let n = Math.max(1, Math.floor((width + gap) / (cell + gap))); n >= 1; n--) {
+    const extra = (Math.ceil(n / layoutSub) - 1) * BEAT_EXTRA;
+    if (n * cell + (n - 1) * gap + extra <= width) { fit = n; break; }
+  }
   const perRow = fit >= layoutSub ? Math.floor(fit / layoutSub) * layoutSub : fit;
+
+  const cols = [];
+  for (let c = 0; c < perRow; c++) {
+    cols.push((c > 0 && c % layoutSub === 0 ? cell + BEAT_EXTRA : cell) + "px");
+  }
+  el.style.gridTemplateColumns = cols.join(" ");
   el.style.setProperty("--per-row", perRow);
 }
 window.addEventListener("resize", layoutPattern);
