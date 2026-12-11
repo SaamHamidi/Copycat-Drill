@@ -34,7 +34,7 @@
       <h6> Call and Response </h6>
       <style>
         h6 {
-            font-size: 1.25em;
+            font-size: 1.05em;
             font-weight: regular;
             margin-bottom: 5px;
             margin-top: 15px;
@@ -57,10 +57,6 @@
     <details class="card hero fold" id="patternFold" aria-labelledby="patternTitle" open>
       <summary>
         <h2 id="patternTitle">Current Rhythm</h2>
-        <div class="legend" aria-hidden="true">
-          <span class="chip don">Hit</span>
-          <span class="chip ka">Accent</span>
-        </div>
       </summary>
       <div id="pattern" class="pattern" role="group" aria-label="Current rhythm, editable"></div>
       <p class="hint">Tap any box to cycle through sounds.</p>
@@ -219,20 +215,19 @@
 
     <!-- <details class="card fold">
       <summary>How it works</summary>
-      <p>Each session starts with a 4-count intro. Then a new rhythm is generated: you hear it, get a turn with only the metronome, hear it again, and get another turn. Your turn is always the same length as the rhythm's measures. After the last turn a new rhythm begins. Every click, don and ka is scheduled on the Web Audio clock so they stay locked together at any tempo.</p>
+      <p>Each session starts with a 4-count intro. Then a new rhythm is generated: you hear it, answer it back with only the metronome, hear it again, and answer once more. Your answer is always the same length as the rhythm's measures. After the last turn a new rhythm begins. Every click, don and ka is scheduled on the Web Audio clock so they stay locked together at any tempo.</p>
       <p class="more">Swing mode uses a fixed triplet grid. Hits only land on the 1st and 3rd triplet of each beat, syncopation isn't used, and the on-beat click plays every 2 beats (half-time), with an 8-beat intro that still gives 4 clicks.</p>
       <p class="more">Tap any box in the rhythm to edit it directly, or use Previous to swap back to the rhythm you just moved on from.</p>
-      <p class="more">Loop mode skips your turn entirely: after the count-in, the current rhythm just repeats with the metronome for as long as it's on.</p>
+      <p class="more">Loop mode skips the answer turn entirely: after the count-in, the current rhythm just repeats with the metronome for as long as it's on.</p>
     </details>
   </main> -->
 
   <div id="dock" class="dock" data-phase="idle">
     <div class="dock-inner">
       <div class="now">
-        <span class="dot" aria-hidden="true"></span>
         <div class="now-text">
           <div id="status" aria-live="polite">Ready</div>
-          <div id="count">—</div>
+          <div id="count"></div>
         </div>
       </div>
 

@@ -15,7 +15,7 @@
   --don: #4db8ff;
   --ka: #f7879a;
   --turn: #ffcf5c;
-  --primary: #087f8c;
+  --primary: #4db8ff;
   --danger: #b3374a;
 }
 
@@ -43,6 +43,7 @@ h1 { margin: 0 0 4px; font-size: 1.65rem; letter-spacing: -0.01em; }
 h2 { margin: 0; font-size: 1.05rem; }
 p { margin: 0; color: var(--muted); }
 .top { margin-bottom: 18px; }
+.top p { font-size: .88rem; }
 
 :focus-visible { outline: 2px solid var(--don); outline-offset: 2px; }
 
@@ -50,8 +51,8 @@ p { margin: 0; color: var(--muted); }
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  border: 0;
+  border-radius: 0;
   padding: 16px;
   margin-bottom: 16px;
 }
@@ -91,13 +92,13 @@ p { margin: 0; color: var(--muted); }
 
 .chip {
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: .78rem;
   font-weight: 700;
-  border: 1px solid;
+  border: 0;
 }
-.chip.don { color: #8fd0ff; border-color: var(--don); background: rgba(77,184,255,.16); }
-.chip.ka  { color: #ffb0be; border-color: var(--ka);  background: rgba(247,135,154,.18); }
+.chip.don { color: #9ad7ff; background: rgba(77,184,255,.28); }
+.chip.ka  { color: #ffbcc8; background: rgba(247,135,154,.30); }
 
 /* Every box is the same size whatever the settings; boxes just fill rows.
    JS sets --per-row so a row ends on a beat boundary whenever a whole beat fits. */
@@ -118,9 +119,9 @@ p { margin: 0; color: var(--muted); }
   height: calc(var(--cell) * 1.4);
   margin: 0;
   border: 0;
-  border-radius: 8px;
-  background: #2d3036;
   border-bottom: 3px solid #3f434b;
+  border-radius: 0;
+  background: #2d3036;
   display: grid;
   place-items: center;
   font: inherit;
@@ -138,13 +139,23 @@ p { margin: 0; color: var(--muted); }
 .step:active { filter: brightness(0.92); }
 .step.rest { font-size: 1.1rem; font-weight: 700; }
 
-/* First step of every beat: light bar on the left, brighter face, beat number */
-.step.beat {
-  background: #3a3e46;
-  border-bottom-color: #c9ccd3;
-  box-shadow: inset 4px 0 0 #fff;
-  color: #aeb2bc;
+/* First step of every beat: light bar on the left, the beat number, and a
+   more neutral (less blue) gray face when empty. Hit/accent keep their colors. */
+/* A little extra space before each new beat: the box just before a beat
+   shrinks 2px, so every box keeps its left edge on the grid. */
+.step:has(+ .step.beat) { width: calc(100% - 2px); }
+/* White bar down the left side, running over the bottom line too */
+.step.beat::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: -3px;
+  width: 4px;
+  background: #fff;
 }
+.step.beat.rest { background: #3a3e46; color: #aeb2bc; border-bottom-color: #c9ccd3; }
+.step.beat { border-bottom-color: #c9ccd3; }
 .step.beat::before {
   content: attr(data-beat);
   position: absolute;
@@ -156,7 +167,6 @@ p { margin: 0; color: var(--muted); }
   color: #fff;
 }
 .step.beat.down::before { font-size: .8rem; }
-
 .step.hit {
   background: rgba(77,184,255,.24);
   color: #9ad7ff;
@@ -206,22 +216,22 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(to right, #3fb6d9 var(--fill), var(--line) var(--fill));
+  background: linear-gradient(to right, #4db8ff var(--fill), var(--line) var(--fill));
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 26px;
-  height: 26px;
-  margin-top: -10px;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
   border-radius: 50%;
   border: 0;
   background: #fff;
   box-shadow: 0 1px 5px rgba(0,0,0,.55);
 }
 input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
-input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: #3fb6d9; }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: #4db8ff; }
 input[type="range"]::-moz-range-thumb {
-  width: 26px; height: 26px; border: 0; border-radius: 50%;
+  width: 20px; height: 20px; border: 0; border-radius: 50%;
   background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.55);
 }
 
@@ -233,9 +243,9 @@ input[type="range"]::-moz-range-thumb {
 }
 .nudge {
   height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-2);
+  border: 0;
+  border-radius: 0;
+  background: #33363c;
   color: var(--text);
   font-size: 1.35rem;
   cursor: pointer;
@@ -244,7 +254,7 @@ input[type="range"]::-moz-range-thumb {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.nudge:active { background: #3a3d44; }
+.nudge:active { background: #41454d; }
 
 /* ---------- Steppers and select ---------- */
 
@@ -260,9 +270,9 @@ input[type="range"]::-moz-range-thumb {
   display: grid;
   grid-template-columns: 46px minmax(0, 1fr) 46px;
   height: 48px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  background: #33363c;
+  border: 0;
+  border-radius: 0;
   overflow: hidden;
 }
 .stepper button {
@@ -277,7 +287,7 @@ input[type="range"]::-moz-range-thumb {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.stepper button:active { background: #3a3d44; }
+.stepper button:active { background: #41454d; }
 .stepper button:disabled { opacity: .3; cursor: default; }
 .stepper input {
   width: 100%;
@@ -295,7 +305,7 @@ input[type="range"]::-moz-range-thumb {
 .stepper input::-webkit-outer-spin-button,
 .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .stepper input:focus-visible { outline: none; }
-.stepper:focus-within { border-color: var(--don); }
+.stepper:focus-within { outline: 2px solid var(--don); outline-offset: 2px; }
 .stepper.locked { opacity: .6; }
 
 select {
@@ -312,11 +322,11 @@ select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239a9ea8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 0;
   cursor: pointer;
 }
-select:focus-visible { outline: none; border-color: var(--don); }
+select:focus-visible { outline: 2px solid var(--don); outline-offset: 2px; }
 select option { background: #2b2e33; color: var(--text); }
 
 /* ---------- Swing switch ---------- */
@@ -352,24 +362,24 @@ select option { background: #2b2e33; color: var(--text); }
   flex: none;
   width: 54px;
   height: 32px;
-  border-radius: 999px;
+  border-radius: 0;
   background: #3a3d44;
-  border: 1px solid #4a4e56;
+  border: 0;
   transition: background .15s;
 }
 .switch-track::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 4px;
+  left: 4px;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: 0;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0,0,0,.5);
   transition: transform .15s;
 }
-.switch-row input:checked + .switch-track { background: var(--primary); border-color: #0aa0b0; }
+.switch-row input:checked + .switch-track { background: var(--primary); }
 .switch-row input:checked + .switch-track::after { transform: translateX(22px); }
 .switch-row input:focus-visible + .switch-track { outline: 2px solid var(--don); outline-offset: 2px; }
 
@@ -387,7 +397,7 @@ select option { background: #2b2e33; color: var(--text); }
   min-height: 48px;
   padding: 0 20px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 0;
   font: inherit;
   font-weight: 700;
   color: #fff;
@@ -401,8 +411,8 @@ select option { background: #2b2e33; color: var(--text); }
 .btn:active { filter: brightness(.95); }
 .btn:disabled { opacity: .35; cursor: not-allowed; filter: none; }
 .btn.primary { background: var(--primary); min-width: 108px; }
-.btn.stop { background: var(--danger); min-width: 108px; }
-.btn.ghost { background: var(--surface-2); border: 1px solid var(--line); }
+.btn.stop { background: #ff5577; color: #2e0b14; min-width: 108px; }
+.btn.ghost { background: var(--surface-2); border: 0; }
 .btn.small { min-height: 40px; padding: 0 14px; font-size: .9rem; }
 #start:disabled, #stop:disabled { display: none; }
 
@@ -449,8 +459,8 @@ select option { background: #2b2e33; color: var(--text); }
   gap: 4px;
   padding: 12px;
   background: var(--inset);
-  border: 1px solid #33363c;
-  border-radius: 12px;
+  border: 0;
+  border-radius: 0;
 }
 .sound-card span { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
 .sound-actions { display: flex; gap: 8px; margin-top: 8px; }
@@ -472,10 +482,9 @@ select option { background: #2b2e33; color: var(--text); }
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: rgba(23, 24, 27, .98);
+  background: #1c1d21;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  border-top: 1px solid var(--line);
   padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 .dock-inner {
@@ -541,3 +550,11 @@ select option { background: #2b2e33; color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Buttons inside the drop-down menus (e.g. Sounds): square, no border */
+.fold .btn { border: 0; border-radius: 0; }
+
+#count:empty { display: none; }
+
+/* Start button sits on the Don blue, so use dark text for contrast */
+.btn.primary { color: #06202f; }

@@ -326,7 +326,7 @@ function setStatus(text, phase = "idle") {
   $("status").textContent = text;
   $("dock").dataset.phase = phase;
 }
-const setCount = text => { $("count").textContent = text; };
+const setCount = text => { $("count").textContent = text === "—" ? "" : text; };
 
 function showNotice(text) { $("notice").textContent = text; $("notice").hidden = false; }
 function hideNotice() { $("notice").hidden = true; }
@@ -830,7 +830,7 @@ async function runSession(gen) {
         const s = live(cycle);
         const step = stepSeconds(s);
         const steps = cycle.beats * cycle.subdivision * cycle.measures;
-        at(start, () => { setStatus("Your Turn", "turn"); highlight(-1); }, gen);
+        at(start, () => { setStatus("Answer", "turn"); highlight(-1); }, gen);
 
         for (let i = 0; i < steps; i++) {
           const when = start + i * step;
