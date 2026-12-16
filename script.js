@@ -671,15 +671,49 @@ Object.entries(SOUND_UI).forEach(([key, ui]) => {
 /* Timing helpers                                                      */
 /* ------------------------------------------------------------------ */
 
+// UI updates (box highlight, beat counter, status text) are queued with the
+// audio time they belong to, and a requestAnimationFrame loop fires each one
+// when that moment is actually being HEARD. The old version used one
+// setTimeout per update, computed once ~150ms ahead from a one-off latency
+// reading — so timer jitter, a busy main thread, or an output latency that
+// changed after the first read (Bluetooth, device switches) pushed the visuals
+// off the audio. Reading the audio clock on every frame can't accumulate error.
+const uiQueue = [];                    // { time, fn, gen }, in scheduling order
+let uiFrame = 0;
+
+// Audio-clock time of the sample coming out of the speakers right now.
+function heardTime() {
+  if (audioCtx.getOutputTimestamp) {
+    const ts = audioCtx.getOutputTimestamp();
+    if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
+      return ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
+    }
+  }
+  return audioCtx.currentTime - (audioCtx.outputLatency || audioCtx.baseLatency || 0);
+}
+
+function uiLoop() {
+  uiFrame = 0;
+  if (!uiQueue.length) return;
+  const now = heardTime();
+  let n = 0;
+  while (n < uiQueue.length && uiQueue[n].time <= now) n++;
+  if (n) {
+    // If the tab was hidden/janky and several steps are overdue, only the
+    // newest highlight matters; status/count updates still all run in order.
+    const due = uiQueue.splice(0, n);
+    for (const e of due) if (running && e.gen === generation) e.fn();
+  }
+  if (uiQueue.length) uiFrame = requestAnimationFrame(uiLoop);
+}
+
 // Run a UI update when the audio clock reaches `audioTime`.
 function at(audioTime, fn, gen) {
-  const latency = audioCtx.outputLatency || 0;
-  const delay = Math.max(0, (audioTime + latency - audioCtx.currentTime) * 1000);
-  const id = setTimeout(() => {
-    timers.delete(id);
-    if (running && gen === generation) fn();
-  }, delay);
-  timers.add(id);
+  // Keep the queue sorted by time (calls arrive almost always in order).
+  let k = uiQueue.length;
+  while (k > 0 && uiQueue[k - 1].time > audioTime) k--;
+  uiQueue.splice(k, 0, { time: audioTime, fn, gen });
+  if (!uiFrame) uiFrame = requestAnimationFrame(uiLoop);
 }
 
 // Resolve once the audio clock reaches `audioTime` (or playback was stopped).
@@ -1009,6 +1043,7 @@ function stop() {
   generation++;
   timers.forEach(clearTimeout);
   timers.clear();
+  uiQueue.length = 0;
   if (audioCtx) silenceScheduledAudio();
   hitVoice = null;
   releaseAwake();

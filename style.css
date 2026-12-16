@@ -224,16 +224,16 @@ input[type="range"]::-webkit-slider-thumb {
   width: 24px;
   height: 24px;
   margin-top: -9px;
-  border-radius: 50%;
+  border-radius: 0;
   border: 0;
-  background: #fff;
+  background: var(--don);
   box-shadow: 0 1px 5px rgba(0,0,0,.55);
 }
 input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
 input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: #4db8ff; }
 input[type="range"]::-moz-range-thumb {
-  width: 24px; height: 24px; border: 0; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.55);
+  width: 24px; height: 24px; border: 0; border-radius: 0;
+  background: #4db8ff; box-shadow: 0 1px 5px rgba(0,0,0,.55);
 }
 
 .nudge-row {
@@ -249,6 +249,10 @@ input[type="range"]::-moz-range-thumb {
   background: #33363c;
   color: var(--text);
   font-size: 1.35rem;
+  line-height: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -320,7 +324,7 @@ select {
   font-weight: 600;
   color: var(--text);
   background-color: var(--surface-2);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239a9ea8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2716%27%20height%3D%2716%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%239a9ea8%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27square%27%3E%3Cpath%20d%3D%27M2%205V11H14V5%27%2F%3E%3C%2Fsvg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   border: 0;
@@ -435,15 +439,19 @@ select option { background: #2b2e33; color: var(--text); }
    right next to the title. */
 .fold > summary > h2 { flex: 1; }
 .fold > summary::-webkit-details-marker { display: none; }
+/* Square-bracket "arrow": a bracket opening upward when closed, flipped when open */
 .fold > summary::after {
   content: "";
-  width: 9px; height: 9px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: rotate(45deg);
+  width: 14px;
+  height: 8px;
   margin-right: 4px;
+  border: 2px solid var(--muted);
+  border-top: 0;
 }
-.fold[open] > summary::after { transform: rotate(-135deg); }
+.fold[open] > summary::after {
+  border-top: 2px solid var(--muted);
+  border-bottom: 0;
+}
 .fold[open] { padding-bottom: 16px; }
 .fold > p { margin-top: 2px; }
 .fold > p.more { margin-top: 10px; }
@@ -559,3 +567,18 @@ select option { background: #2b2e33; color: var(--text); }
 
 /* Start button sits on the Don blue, so use dark text for contrast */
 .btn.primary { color: #06202f; }
+
+/* +/- signs are drawn with shapes, not font glyphs, so they sit exactly in the
+   middle of their buttons whatever font is loaded. */
+.nudge, .stepper button { position: relative; font-size: 0; color: transparent; }
+.nudge::before, .stepper button::before,
+.nudge[data-nudge="1"]::after, .stepper button[data-dir="1"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--text);
+  transform: translate(-50%, -50%);
+}
+.nudge::before, .stepper button::before { width: 14px; height: 2px; }
+.nudge[data-nudge="1"]::after, .stepper button[data-dir="1"]::after { width: 2px; height: 14px; }
